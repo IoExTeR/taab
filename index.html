@@ -2521,6 +2521,7 @@ var ERRORS = {
   SALA_OCCUPATA: 'La sala è già prenotata in quell\'orario.',
   SALA_NON_TROVATA: 'Sala non trovata.',
   PRENOTAZIONE_NON_TROVATA: 'Prenotazione non trovata o già annullata.',
+  ACCOUNT_HA_GIA_PROFILO: 'Quell\'account ha già un profilo giocatore.',
   GIA_TUTORE: 'Questo account è già genitore o tutore del minore.'
 };
 var TABELLE = { '4S': '4 turni Swiss', '5S': '5 turni Swiss', '5S_T16': '5 turni Swiss con Top 16', '6S': '6 turni Swiss' };
@@ -3493,7 +3494,8 @@ var VIEWS = {
         var row = el('div', { class: 'person' });
         row.append(el('b', null, u.nome || u.email), el('span', { class: 'note' }, u.email + (u.nickname ? ' · ' + u.nickname : '')));
         var rr = el('div', { class: 'row' });
-        if (!u.ruoli.length) rr.append(el('span', { class: 'note' }, 'Utente'));
+        if (u.email === d.presidente) rr.append(el('span', { class: 'tag' }, 'Presidente'));
+        else if (!u.ruoli.length) rr.append(el('span', { class: 'note' }, 'Utente'));
         u.ruoli.forEach(function (r) {
           rr.append(el('span', { class: 'tag' }, (ROLE_NAMES[r.ruolo] || r.ruolo) + (r.club ? ' · ' + r.club : '')));
           var x = el('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Togli ruolo ' + r.ruolo + ' a ' + u.email }, 'Togli');
@@ -3593,7 +3595,14 @@ var VIEWS = {
           b.onclick = function () { b.disabled = true; call('verificaWbo', function () { VIEWS.giocatori(box); }, { id: g.id, verificato: !g.wbo_verificato }, function (e) { b.disabled = false; alert(errText(e)); }); };
           r.append(b);
         } else r.append(el('span', { class: 'note' }, 'WBO: —'));
-        row.append(r); c.append(row);
+        row.append(r);
+        if (g.account.indexOf('@') > 0 && g.account.indexOf('minore di') !== 0) {
+          var mv = el('details'); mv.append(el('summary', null, 'Sposta su un altro account'));
+          mv.append(actionForm('spostaGiocatore', [el('p', { class: 'note' }, 'Per chi cambia account Google: nome giocatore e risultati passano al nuovo account. Challonge va ricollegato da lì.'),
+            field('Nuovo account Google', el('input', { name: 'email', type: 'email', required: '', maxlength: '120', autocomplete: 'off', placeholder: 'nome@gmail.com' }))], 'Sposta', function () { VIEWS.giocatori(box); }, { id: g.id }));
+          row.append(mv);
+        }
+        c.append(row);
       });
       if (!list.length) c.append(el('p', { class: 'note' }, 'Nessun giocatore.'));
       box.replaceChildren(c);
