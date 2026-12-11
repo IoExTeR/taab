@@ -2980,7 +2980,7 @@ function playerForm(g, extra, after, challongeOn) {
   return actionForm('salvaGiocatore', [
     field('Nome giocatore', el('input', { name: 'nickname', required: '', maxlength: '24', value: g.nickname || '' }), 'Unico: è il nome nei tornei e nelle classifiche.'),
     field('Club che frequenti', club),
-    field('Account Challonge', el('input', { name: 'challonge', maxlength: '40', value: g.challonge || '', autocapitalize: 'none', spellcheck: 'false', placeholder: 'nome utente' }), 'Solo il nome utente, mai la password.'),
+    field('Account Challonge', el('input', { name: 'challonge', maxlength: '40', value: g.challonge || '', autocapitalize: 'none', spellcheck: 'false', placeholder: 'nome utente' }), g.id ? 'Solo il nome utente, mai la password.' : 'Solo il nome utente, mai la password. Dopo "Crea" compare il pulsante per collegarlo a Challonge.'),
     field('Account WBO', el('input', { name: 'wbo', maxlength: '40', value: g.wbo || '', autocapitalize: 'none', spellcheck: 'false', placeholder: 'nome utente' }),
       g.wbo ? (g.wbo_verificato ? 'Verificato dalla segreteria.' : 'In attesa di verifica della segreteria.') : 'Serve per i tornei Ranked: la segreteria lo verifica.')
   ].concat(extra.per === 'MINORE' ? [field('Account Google del minore (facoltativo)', el('input', { name: 'account_minore', type: 'email', maxlength: '120', value: g.account_minore || '', autocomplete: 'off' }), 'Con questo account il minore entra e vede il suo profilo; lo modifichi solo tu.')] : []),
